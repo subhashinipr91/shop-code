@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnostic Test Page</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .test-result { margin: 20px 0; padding: 15px; border-radius: 5px; }
+        .success { background-color: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error { background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .info { background-color: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+        button { padding: 10px 20px; margin: 10px 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Application Diagnostic Test</h1>
+    
+    <div id="test-results"></div>
+    
+    <button onclick="testStaticFiles()">Test Static Files</button>
+    <button onclick="testReactApp()">Test React App Load</button>
+    <button onclick="showCurrentPath()">Show Current Path</button>
+    
+    <div id="output" style="margin-top: 20px;"></div>
+    
+    <script>
+        document.getElementById('test-results').innerHTML = `
+            <div class="test-result info">
+                <h3>Diagnostic Information</h3>
+                <p><strong>Current Path:</strong> ${window.location.pathname}</p>
+                <p><strong>User Agent:</strong> ${navigator.userAgent}</p>
+            </div>
+        `;
+        
+        function testStaticFiles() {
+            const output = document.getElementById('output');
+            output.innerHTML = '<p>Testing static files...</p>';
+            
+            // Test if we can access the main CSS file
+            const cssLink = document.createElement('link');
+            cssLink.rel = 'stylesheet';
+            cssLink.href = './assets/index-CDtYaOKN.css';
+            cssLink.onload = () => {
+                output.innerHTML += '<p class="success">CSS file loaded successfully</p>';
+            };
+            cssLink.onerror = () => {
+                output.innerHTML += '<p class="error">Failed to load CSS file</p>';
+            };
+            document.head.appendChild(cssLink);
+            
+            // Test if we can access an image
+            const img = new Image();
+            img.src = './prd1.jpg';
+            img.onload = () => {
+                output.innerHTML += '<p class="success">Image loaded successfully</p>';
+            };
+            img.onerror = () => {
+                output.innerHTML += '<p class="error">Failed to load image</p>';
+            };
+        }
+        
+        function testReactApp() {
+            const output = document.getElementById('output');
+            output.innerHTML = '<p>Testing React app load...</p>';
+            
+            // Try to load the main JS bundle
+            const script = document.createElement('script');
+            script.src = './assets/index-C7ZEGBOK.js';
+            script.onload = () => {
+                output.innerHTML += '<p class="success">React bundle loaded successfully</p>';
+                output.innerHTML += '<p>Checking for React root...</p>';
+                
+                // Check if React root exists
+                setTimeout(() => {
+                    const root = document.getElementById('root');
+                    if (root) {
+                        output.innerHTML += '<p class="success">React root element found</p>';
+                    } else {
+                        output.innerHTML += '<p class="error">React root element not found</p>';
+                    }
+                }, 1000);
+            };
+            script.onerror = () => {
+                output.innerHTML += '<p class="error">Failed to load React bundle</p>';
+            };
+            document.head.appendChild(script);
+        }
+        
+        function showCurrentPath() {
+            const output = document.getElementById('output');
+            output.innerHTML = `
+                <p><strong>Current Path:</strong> ${window.location.pathname}</p>
+                <p><strong>Full URL:</strong> ${window.location.href}</p>
+                <p><strong>Base URL:</strong> ${window.location.origin}</p>
+            `;
+        }
+    </script>
+    
+    <p style="margin-top: 40px;"><a href="/">← Back to main site</a></p>
+</body>
+</html>
